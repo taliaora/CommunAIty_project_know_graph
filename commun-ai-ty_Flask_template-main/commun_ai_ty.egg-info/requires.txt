@@ -1,0 +1,11 @@
+flask
+sqlalchemy
+flask-sqlalchemy
+dash
+flask-wtf
+
+[dev]
+black
+flake8
+mypy
+isort

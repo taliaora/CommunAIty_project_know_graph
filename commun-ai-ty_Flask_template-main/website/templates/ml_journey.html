@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Basics · Learning Journey | Commun-AI-ty</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --orange:    #F5820A;
+      --orange-lt: #FBBF6B;
+      --teal:      #0D9E8A;
+      --teal-lt:   #6EDFD0;
+      --teal-dk:   #075F54;
+      --cream:     #FDF8F2;
+      --dark:      #0E1F1C;
+      --mid:       #1E3530;
+      --text:      #2C4A44;
+      --muted:     #6B8F89;
+      --card-bg:   #FFFFFF;
+      --border:    rgba(13,158,138,0.15);
+      --lock:      #B9C7C3;
+      --lock-fill: #ECF1EF;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 3rem; height: 68px;
+      background: rgba(253,248,242,0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { display: flex; align-items: center; height: 68px; text-decoration: none; }
+    .nav-logo img { height: 34px; width: auto; display: block; }
+    .nav-cta {
+      background: var(--orange); color: #fff;
+      padding: 0.5rem 1.25rem; border-radius: 100px;
+      font-size: 0.85rem; font-weight: 600; text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,130,10,0.35); }
+
+    /* ── HEADER ── */
+    .lead { padding: 7rem 3rem 1.5rem; max-width: 1180px; margin: 0 auto; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(13,158,138,0.08);
+      border: 1px solid rgba(13,158,138,0.25);
+      padding: 0.35rem 0.9rem; border-radius: 100px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--teal-dk); margin-bottom: 1.25rem;
+    }
+    .eyebrow::before { content:''; width:7px; height:7px; background:var(--teal); border-radius:50%; }
+    h1.title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.1rem, 4vw, 3.1rem); font-weight: 800;
+      line-height: 1.08; letter-spacing: -1px; color: var(--dark); margin-bottom: 0.9rem;
+    }
+    h1.title em { font-style: normal; color: var(--orange); }
+    h1.title .tl { color: var(--teal); }
+    .lead p { font-size: 1.02rem; font-weight: 300; line-height: 1.7; color: var(--muted); max-width: 640px; }
+
+    /* ── PROGRESS BAR ── */
+    .progress-wrap { max-width: 1180px; margin: 1.5rem auto 0; padding: 0 3rem; }
+    .progress-row { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+    .progress-track {
+      flex: 1; min-width: 200px; height: 10px; border-radius: 100px;
+      background: rgba(13,158,138,0.12); overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; border-radius: 100px;
+      background: linear-gradient(90deg, var(--teal), var(--teal-lt));
+      transition: width 0.5s cubic-bezier(.2,.8,.2,1);
+    }
+    .progress-count { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--dark); font-size: 0.95rem; white-space: nowrap; }
+    .progress-count b { color: var(--teal); }
+    .btn-reset {
+      background: transparent; border: 1.5px solid rgba(13,158,138,0.3);
+      color: var(--teal-dk); padding: 0.45rem 1.1rem; border-radius: 100px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-reset:hover { background: rgba(13,158,138,0.08); }
+
+    /* ── MAIN LAYOUT ── */
+    .stage {
+      max-width: 1180px; margin: 1.75rem auto 4rem; padding: 0 3rem;
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.75rem; align-items: start;
+    }
+
+    /* ── GRAPH CARD ── */
+    .graph-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 22px; padding: 1.5rem 1.5rem 1rem;
+      box-shadow: 0 10px 40px rgba(14,31,28,0.05);
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 1.1rem; margin-bottom: 0.75rem; font-size: 0.78rem; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .lg-dot { width: 14px; height: 14px; border-radius: 5px; display: inline-block; border: 2px solid; }
+    .lg-lock { background: var(--lock-fill); border-color: var(--lock); border-style: dashed; }
+    .lg-avail { background: #fff; border-color: var(--teal); }
+    .lg-done  { background: rgba(13,158,138,0.14); border-color: var(--teal); }
+
+    svg.kg { width: 100%; height: auto; display: block; }
+
+    .kg-edge { stroke: #CFDCD7; stroke-width: 1.5; fill: none; transition: stroke 0.3s, stroke-width 0.3s; }
+    .kg-edge.active { stroke: var(--teal); stroke-width: 2.2; }
+    .kg-edge.next   { stroke: var(--orange); stroke-width: 2.2; stroke-dasharray: 5 4; animation: dashmove 0.9s linear infinite; }
+    @keyframes dashmove { to { stroke-dashoffset: -18; } }
+
+    .kgn { cursor: pointer; }
+    .kgn .kgn-box { transition: fill 0.3s, stroke 0.3s, stroke-width 0.2s; }
+    .kgn .kgn-label { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; pointer-events: none; }
+    .kgn .kgn-badge { font-size: 14px; font-weight: 700; pointer-events: none; }
+
+    .kgn.locked { cursor: not-allowed; }
+    .kgn.locked .kgn-box { fill: var(--lock-fill); stroke: var(--lock); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .kgn.locked .kgn-label { fill: #9FB2AD; }
+    .kgn.locked .kgn-badge { fill: #9FB2AD; }
+
+    .kgn.avail .kgn-box { fill: #fff; stroke: var(--teal); stroke-width: 2.4; animation: glow 2s ease-in-out infinite; }
+    .kgn.avail .kgn-label { fill: var(--teal-dk); }
+
+    .kgn.done .kgn-box { fill: rgba(13,158,138,0.13); stroke: var(--teal); stroke-width: 2; }
+    .kgn.done .kgn-label { fill: var(--teal-dk); }
+    .kgn.done .kgn-badge { fill: var(--orange); }
+
+    .kgn.sel .kgn-box { stroke: var(--orange); stroke-width: 3.2; animation: none; }
+    @keyframes glow {
+      0%,100% { filter: drop-shadow(0 0 1px rgba(13,158,138,0.35)); }
+      50%     { filter: drop-shadow(0 0 8px rgba(13,158,138,0.65)); }
+    }
+
+    /* ── PANEL ── */
+    .panel {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 22px; padding: 1.75rem; position: sticky; top: 88px;
+      box-shadow: 0 10px 40px rgba(14,31,28,0.05); min-height: 360px;
+    }
+    .panel.shake { animation: shake 0.4s; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+    .chip {
+      display: inline-block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.07em;
+      text-transform: uppercase; padding: 0.25rem 0.7rem; border-radius: 100px; margin-bottom: 0.7rem;
+    }
+    .chip.cat-data  { background: rgba(13,158,138,0.13); color: var(--teal-dk); }
+    .chip.cat-task  { background: rgba(245,130,10,0.14); color: #B5610A; }
+    .chip.cat-model { background: rgba(7,95,84,0.12); color: var(--teal-dk); }
+    .chip.cat-learn { background: rgba(251,191,107,0.22); color: #99610C; }
+    .chip.cat-goal  { background: rgba(14,31,28,0.1); color: var(--dark); }
+    .panel h2 {
+      font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800;
+      color: var(--dark); letter-spacing: -0.5px; line-height: 1.1; margin-bottom: 0.9rem;
+    }
+    .panel .plain { font-size: 1rem; line-height: 1.7; color: var(--text); margin-bottom: 1.1rem; }
+    .field { margin-bottom: 0.95rem; }
+    .field .lbl { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.25rem; }
+    .field .ex { font-size: 0.92rem; line-height: 1.6; color: var(--text); font-style: italic; }
+    .formula {
+      font-family: 'DM Sans', monospace; font-size: 0.95rem; color: var(--teal-dk);
+      background: rgba(13,158,138,0.07); border: 1px solid var(--border);
+      padding: 0.55rem 0.8rem; border-radius: 10px; display: inline-block;
+    }
+    .field .rel { font-size: 0.88rem; line-height: 1.6; color: var(--muted); }
+    .panel-actions { margin-top: 1.4rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+    .btn-learn {
+      background: var(--orange); color: #fff; border: none;
+      padding: 0.8rem 1.6rem; border-radius: 100px; font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem; font-weight: 700; cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 18px rgba(245,130,10,0.3);
+    }
+    .btn-learn:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(245,130,10,0.4); }
+    .learned-tag {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      color: var(--teal-dk); font-weight: 700; font-size: 0.92rem;
+    }
+    .learned-tag .tick {
+      width: 22px; height: 22px; border-radius: 50%; background: var(--teal);
+      color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem;
+    }
+    .locked-note { color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+    .locked-note b { color: var(--orange); }
+
+    .empty-state { text-align: center; padding: 2rem 1rem; color: var(--muted); }
+    .empty-state .big { font-size: 2.4rem; margin-bottom: 0.6rem; }
+
+    .done-banner {
+      max-width: 1180px; margin: 0 auto 1rem; padding: 0 3rem; display: none;
+    }
+    .done-banner.show { display: block; }
+    .done-inner {
+      background: var(--teal); color: #fff; border-radius: 16px;
+      padding: 1.25rem 1.75rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .done-inner strong { font-family: 'Syne', sans-serif; font-size: 1.1rem; }
+    .done-inner span { color: rgba(255,255,255,0.85); font-size: 0.9rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark); border-top: 1px solid rgba(255,255,255,0.05);
+      padding: 3rem; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1.5rem;
+    }
+    .footer-links { display: flex; gap: 2rem; }
+    .footer-links a { font-size: 0.82rem; color: rgba(255,255,255,0.4); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--teal-lt); }
+    .footer-copy { font-size: 0.75rem; color: rgba(255,255,255,0.25); }
+
+    @media (max-width: 920px) {
+      nav { padding: 0 1.5rem; }
+      .lead { padding: 6rem 1.5rem 1rem; }
+      .progress-wrap, .stage, .done-banner { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .stage { grid-template-columns: 1fr; }
+      .panel { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="{{ url_for('home_dash.home') }}" aria-label="Commun-AI-ty home">
+      <img src="{{ url_for('static', filename='commun-ai-ty_logo_color.png') }}" alt="Commun-AI-ty">
+    </a>
+    <a class="nav-cta" href="{{ url_for('home_dash.home') }}">← Back home</a>
+  </nav>
+
+  <!-- HEADER -->
+  <div class="lead">
+    <div class="eyebrow">Interactive lesson · ML basics</div>
+    <h1 class="title">Machine learning, <em>in a nutshell</em><br><span class="tl">unlock it one idea at a time</span></h1>
+    <p>Start at the top and work your way down. Each concept is greyed out until you've learned what comes before it — click a glowing node to read a plain-English explanation, then mark it learned to light up the next one.</p>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+      <div class="progress-count"><b id="pdone">0</b> / <span id="ptotal">12</span> concepts learned</div>
+      <button class="btn-reset" id="resetBtn">Reset progress</button>
+    </div>
+  </div>
+
+  <!-- DONE BANNER -->
+  <div class="done-banner" id="doneBanner">
+    <div class="done-inner">
+      <strong>🎉 You unlocked the whole map!</strong>
+      <span>You can now explain how supervised machine learning works from data all the way to empirical risk minimization.</span>
+    </div>
+  </div>
+
+  <!-- STAGE -->
+  <div class="stage">
+    <!-- GRAPH -->
+    <div class="graph-card">
+      <div class="legend">
+        <span><i class="lg-dot lg-lock"></i> Locked</span>
+        <span><i class="lg-dot lg-avail"></i> Ready to learn</span>
+        <span><i class="lg-dot lg-done"></i> Learned</span>
+      </div>
+      <svg class="kg" viewBox="0 0 680 450" role="img" aria-label="Machine learning concept map">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <g id="edges">
+          <path class="kg-edge" data-f="supervised" data-t="data"       d="M340,68 L118,108"  marker-end="url(#arrow)"/>
+          <path class="kg-edge" data-f="supervised" data-t="learner"    d="M340,68 L340,108"  marker-end="url(#arrow)"/>
+          <path class="kg-edge" data-f="supervised" data-t="model"      d="M340,68 L562,108"  marker-end="url(#arrow)"/>
+          <path class="kg-edge" data-f="data"       data-t="features"   d="M115,162 L86,194"  marker-end="url(#arrow)"/>
+          <path class="kg-edge" data-f="data"       data-t="target"     d="M115,162 L195,194" marker-end="url(#arrow)"/>
+          <path class="kg-edge" data-f="learner"    data-t="loss"       d="M340,162 L340,194" marker-end="url(#arrow)"/>
+          <path class="kg-edge" data-f="model"      data-t="parameters" d="M565,162 L565,194" marker-end="url(#arrow)"/>
+          <path class="kg-edge" data-f="target"     data-t="task"       d="M197,248 L197,280" marker-end="url(#arrow)"/>
+          <path class="kg-edge" data-f="loss"       data-t="risk"       d="M340,248 L340,280" marker-end="url(#arrow)"/>
+          <path class="kg-edge" data-f="parameters" data-t="hypothesis" d="M565,248 L561,280" marker-end="url(#arrow)"/>
+          <path class="kg-edge" data-f="risk"       data-t="erm"        d="M340,334 L340,366" marker-end="url(#arrow)"/>
+        </g>
+        <g id="nodes"></g>
+      </svg>
+    </div>
+
+    <!-- PANEL -->
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <a class="nav-logo" href="{{ url_for('home_dash.home') }}" aria-label="Commun-AI-ty home">
+      <img src="{{ url_for('static', filename='commun-ai-ty_logo_white.png') }}" alt="Commun-AI-ty">
+    </a>
+    <div class="footer-links"><a href="mailto:commun-ai-ty@umich.edu">Contact</a></div>
+    <div class="footer-copy">© 2026 Commun-AI-ty · University of Michigan</div>
+  </footer>
+
+  <script>
+    const NODES = {
+      supervised: { x:250, y:24, w:180, h:44, title:"Supervised learning", cat:"goal", catLabel:"The big goal", prereq:[],
+        plain:"Teaching a computer to predict an answer by showing it many examples where the answer is already known — like studying with flashcards that have the question on one side and the answer on the other.",
+        ex:"Show it 1,000 emails each labelled “spam” or “not spam,” and it learns to flag new ones on its own.",
+        f:"performance at task T improves with experience E",
+        rel:"Built from → Data, a Learner, and a Model." },
+      data: { x:40, y:110, w:150, h:52, title:"Data", cat:"data", catLabel:"The data", prereq:["supervised"],
+        plain:"All the examples we learn from. Each example is one object described by its features (the inputs) paired with its target (the known answer).",
+        ex:"A table where each row is a house: its size and location (features) plus the price it sold for (target).",
+        f:"D = { (x¹, y¹), … , (xⁿ, yⁿ) }",
+        rel:"Breaks down into → Features + Target." },
+      learner: { x:265, y:110, w:150, h:52, title:"Learner", cat:"learn", catLabel:"Learning & scoring", prereq:["supervised"],
+        plain:"The algorithm that actually does the learning. It searches through possible models and picks the one that fits the training data best.",
+        ex:"It tries many candidate rules and keeps the one whose predictions land closest to the real answers.",
+        f:"I : D × Λ → H",
+        rel:"Uses a → Loss function to judge how good each model is." },
+      model: { x:490, y:110, w:150, h:52, title:"Model", cat:"model", catLabel:"The model", prereq:["supervised"],
+        plain:"The rule the computer uses to turn features into a prediction. It's a function: put features in, get a guess out.",
+        ex:"A straight-line rule such as price = base + (price-per-m² × size).",
+        f:"fθ : X → ℝ",
+        rel:"Controlled by → Parameters." },
+      features: { x:30, y:196, w:108, h:52, title:"Features", cat:"data", catLabel:"The data", prereq:["data"],
+        plain:"The input clues that describe each object — the columns we measure and feed in. Written x.",
+        ex:"For a house: floor area, number of bedrooms, distance to the nearest school.",
+        f:"x  (the inputs)",
+        rel:"One half of every example in the → Data." },
+      target: { x:145, y:196, w:105, h:52, title:"Target", cat:"data", catLabel:"The data", prereq:["data"],
+        plain:"The thing we are trying to predict — the correct answer for each example. Written y.",
+        ex:"The house's actual sale price.",
+        f:"y  (the answer)",
+        rel:"Its type decides the → Task." },
+      loss: { x:265, y:196, w:150, h:52, title:"Loss function", cat:"learn", catLabel:"Learning & scoring", prereq:["learner"],
+        plain:"A score for how wrong one single prediction is. Bigger loss = bigger mistake. A common choice squares the gap, so big misses hurt more.",
+        ex:"Guessed £300k, real price £250k → error £50k, then squared.",
+        f:"L(y, f(x)) = (y − f(x))²",
+        rel:"Added up across all examples → Empirical risk." },
+      parameters: { x:490, y:196, w:150, h:52, title:"Parameters", cat:"model", catLabel:"The model", prereq:["model"],
+        plain:"The adjustable numbers — the knobs — inside the model. Turning them changes the predictions. Written θ.",
+        ex:"In y = θ₀ + θ₁x, θ₀ is where the line starts (intercept) and θ₁ is how steep it is (slope).",
+        f:"y = θ₀ + θ₁x",
+        rel:"Define the → Model; the set of all options is the → Hypothesis space." },
+      task: { x:145, y:282, w:105, h:52, title:"Task", cat:"task", catLabel:"The task", prereq:["target"],
+        plain:"What kind of answer we want. If the target is a number it's regression; if it's a category it's classification.",
+        ex:"Predicting hospital days = regression. Sorting a customer into “high” or “low” risk = classification.",
+        f:"number → regression  •  category → classification",
+        rel:"Decided by the → Target." },
+      risk: { x:265, y:282, w:150, h:52, title:"Empirical risk", cat:"learn", catLabel:"Learning & scoring", prereq:["loss"],
+        plain:"The model's total mistake over the whole dataset — just add up the loss from every example into one “how bad overall” number.",
+        ex:"Sum the squared error for every house to get a single score for the whole model.",
+        f:"R_emp(f) = Σ L(yⁱ, f(xⁱ))",
+        rel:"Made as small as possible by → Empirical risk minimization." },
+      hypothesis: { x:480, y:282, w:160, h:52, title:"Hypothesis space", cat:"model", catLabel:"The model", prereq:["parameters"],
+        plain:"The whole family of model shapes we let the computer choose from before learning starts.",
+        ex:"“All possible straight lines” is one hypothesis space — the learner picks the single best line out of it.",
+        f:"H  (the set of allowed models)",
+        rel:"The Learner picks one → Model out of it." },
+      erm: { x:215, y:368, w:250, h:52, title:"Empirical risk minimization", cat:"learn", catLabel:"Learning & scoring", prereq:["risk"],
+        plain:"The actual learning step: tweak the parameters until the total mistake (empirical risk) is as small as possible. Those best-fit knobs give the best model.",
+        ex:"Slide the line's slope and intercept around until the total squared error bottoms out.",
+        f:"θ̂ = arg minθ  R_emp(θ)",
+        rel:"The finish line — it chooses the best → Parameters using → Empirical risk." }
+    };
+
+    const STORE_KEY = "commun_ml_journey_v1";
+    const order = Object.keys(NODES);
+    let done = new Set();
+    let selected = null;
+
+    function load() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+        done = new Set(raw.filter(id => NODES[id]));
+      } catch (e) { done = new Set(); }
+    }
+    function save() { localStorage.setItem(STORE_KEY, JSON.stringify([...done])); }
+
+    function isDone(id)  { return done.has(id); }
+    function isAvail(id) { return !done.has(id) && NODES[id].prereq.every(p => done.has(p)); }
+    function stateOf(id) { return isDone(id) ? "done" : isAvail(id) ? "avail" : "locked"; }
+
+    function buildNodes() {
+      const g = document.getElementById("nodes");
+      let html = "";
+      for (const id of order) {
+        const n = NODES[id];
+        const cx = n.x + n.w / 2, cy = n.y + n.h / 2;
+        const bx = n.x + n.w - 13, by = n.y + 15;
+        html += `<g class="kgn" data-id="${id}" tabindex="0" role="button">
+          <rect class="kgn-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="9"></rect>
+          <text class="kgn-label" x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central">${n.title}</text>
+          <text class="kgn-badge" x="${bx}" y="${by}" text-anchor="middle" dominant-baseline="central"></text>
+        </g>`;
+      }
+      g.innerHTML = html;
+      g.querySelectorAll(".kgn").forEach(el => {
+        const id = el.dataset.id;
+        el.addEventListener("click", () => onClick(id));
+        el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(id); } });
+      });
+    }
+
+    function render() {
+      // nodes
+      document.querySelectorAll(".kgn").forEach(el => {
+        const id = el.dataset.id;
+        const st = stateOf(id);
+        el.className.baseVal = "kgn " + st + (id === selected ? " sel" : "");
+        const badge = el.querySelector(".kgn-badge");
+        badge.textContent = st === "done" ? "✓" : st === "locked" ? "🔒" : "";
+      });
+      // edges
+      document.querySelectorAll(".kg-edge").forEach(e => {
+        const f = e.dataset.f, t = e.dataset.t;
+        e.classList.remove("active", "next");
+        if (isDone(f) && isDone(t)) e.classList.add("active");
+        else if (isDone(f) && isAvail(t)) e.classList.add("next");
+      });
+      // progress
+      const total = order.length, count = done.size;
+      document.getElementById("pdone").textContent = count;
+      document.getElementById("ptotal").textContent = total;
+      document.getElementById("pfill").style.width = (count / total * 100) + "%";
+      document.getElementById("doneBanner").classList.toggle("show", count === total);
+    }
+
+    function fieldsFor(n) {
+      return `<div class="field"><div class="lbl">For example</div><div class="ex">${n.ex}</div></div>
+        <div class="field"><div class="lbl">In symbols</div><div class="formula">${n.f}</div></div>
+        <div class="field"><div class="lbl">Connects to</div><div class="rel">${n.rel}</div></div>`;
+    }
+
+    function renderPanel() {
+      const panel = document.getElementById("panel");
+      if (!selected) {
+        panel.innerHTML = `<div class="empty-state"><div class="big">🧭</div>
+          <p>Click the glowing <b>Supervised learning</b> node to begin your journey.</p></div>`;
+        return;
+      }
+      const n = NODES[selected], st = stateOf(selected);
+      let action;
+      if (st === "done") {
+        action = `<span class="learned-tag"><span class="tick">✓</span> Learned — nicely done!</span>`;
+      } else if (st === "avail") {
+        action = `<button class="btn-learn" id="learnBtn">Mark as learned →</button>`;
+      } else {
+        const need = n.prereq.filter(p => !isDone(p)).map(p => NODES[p].title).join(" and ");
+        action = `<div class="locked-note">🔒 This concept is locked. Learn <b>${need}</b> first to unlock it.</div>`;
+      }
+      panel.innerHTML = `<span class="chip cat-${n.cat}">${n.catLabel}</span>
+        <h2>${n.title}</h2>
+        <p class="plain">${n.plain}</p>
+        ${fieldsFor(n)}
+        <div class="panel-actions">${action}</div>`;
+      const lb = document.getElementById("learnBtn");
+      if (lb) lb.addEventListener("click", () => markLearned(selected));
+    }
+
+    function onClick(id) {
+      const st = stateOf(id);
+      if (st === "locked") {
+        selected = id;
+        renderPanel();
+        const p = document.getElementById("panel");
+        p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake");
+        return;
+      }
+      selected = id;
+      render();
+      renderPanel();
+    }
+
+    function markLearned(id) {
+      const before = order.filter(isAvail);
+      done.add(id);
+      save();
+      const after = order.filter(isAvail);
+      const fresh = after.filter(x => !before.includes(x));
+      // move focus to a newly unlocked concept to keep momentum
+      selected = fresh.length ? fresh[0] : id;
+      render();
+      renderPanel();
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Reset all progress and lock the map again?")) return;
+      done = new Set(); save(); selected = "supervised";
+      render(); renderPanel();
+    });
+
+    // init
+    load();
+    buildNodes();
+    selected = "supervised";
+    render();
+    renderPanel();
+  </script>
+</body>
+</html>
