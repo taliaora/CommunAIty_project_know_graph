@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz & Flashcards | Commun-AI-ty</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --orange: #F5820A; --orange-lt: #FBBF6B;
+      --teal: #0D9E8A; --teal-lt: #6EDFD0; --teal-dk: #075F54;
+      --cream: #FDF8F2; --dark: #0E1F1C; --text: #2C4A44; --muted: #6B8F89;
+      --card-bg: #FFFFFF; --border: rgba(13,158,138,0.15);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); }
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 3rem; height: 68px;
+      background: rgba(253,248,242,0.9); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { display: flex; align-items: center; height: 68px; text-decoration: none; }
+    .nav-logo img { height: 34px; }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+    .nav-links a {
+      font-size: 0.85rem; font-weight: 600; color: var(--teal-dk); text-decoration: none;
+      padding: 0.45rem 1.1rem; border-radius: 100px; transition: background 0.2s;
+    }
+    .nav-links a:hover { background: rgba(13,158,138,0.1); }
+    .nav-links a.active { background: var(--teal); color: #fff; }
+
+    .hero { padding: 7rem 3rem 2rem; max-width: 900px; margin: 0 auto; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(245,130,10,0.09); border: 1px solid rgba(245,130,10,0.25);
+      padding: 0.35rem 0.9rem; border-radius: 100px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #B5610A; margin-bottom: 1.25rem;
+    }
+    h1 { font-family: 'Syne', sans-serif; font-size: clamp(2rem,4vw,2.8rem); font-weight: 800; color: var(--dark); letter-spacing: -1px; margin-bottom: 0.8rem; }
+    h1 em { font-style: normal; color: var(--orange); }
+    .subtitle { font-size: 1.05rem; color: var(--muted); max-width: 520px; margin: 0 auto 2.5rem; line-height: 1.7; }
+
+    .grid {
+      max-width: 1100px; margin: 0 auto 5rem; padding: 0 3rem;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem;
+    }
+    .cat-label {
+      padding: 0 3rem; max-width: 1100px; margin: 0 auto 0.75rem;
+      font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+    }
+    .card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 18px; padding: 1.4rem 1.5rem;
+      box-shadow: 0 4px 20px rgba(14,31,28,0.04);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .card:hover { box-shadow: 0 8px 30px rgba(14,31,28,0.1); transform: translateY(-2px); }
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.6rem; }
+    .card-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--dark); }
+    .chip {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+      padding: 0.2rem 0.6rem; border-radius: 100px;
+    }
+    .chip-data { background: rgba(13,158,138,0.12); color: var(--teal-dk); }
+    .chip-goal { background: rgba(14,31,28,0.08); color: var(--dark); }
+    .chip-learning { background: rgba(251,191,107,0.22); color: #99610C; }
+    .chip-model { background: rgba(7,95,84,0.1); color: var(--teal-dk); }
+    .chip-task { background: rgba(245,130,10,0.12); color: #B5610A; }
+    .card p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.1rem; }
+    .card-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .btn-fc, .btn-quiz {
+      flex: 1; min-width: 100px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.55rem 0.9rem; border-radius: 100px; border: none;
+      font-family: 'DM Sans', sans-serif; font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-fc { background: rgba(13,158,138,0.1); color: var(--teal-dk); border: 1.5px solid rgba(13,158,138,0.25); }
+    .btn-fc:hover { background: rgba(13,158,138,0.18); transform: translateY(-1px); }
+    .btn-quiz { background: var(--orange); color: #fff; box-shadow: 0 3px 12px rgba(245,130,10,0.3); }
+    .btn-quiz:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,130,10,0.4); }
+
+    .weak-bar {
+      max-width: 1100px; margin: 0 auto 2rem; padding: 0 3rem;
+      display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+    }
+    .weak-btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.7rem 1.5rem; border-radius: 100px; border: none;
+      background: rgba(14,31,28,0.06); color: var(--dark);
+      font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: background 0.2s;
+    }
+    .weak-btn:hover { background: rgba(14,31,28,0.12); }
+    .weak-note { font-size: 0.85rem; color: var(--muted); }
+
+    footer { background: var(--dark); padding: 2rem 3rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .footer-links a { font-size: 0.8rem; color: rgba(255,255,255,0.4); text-decoration: none; margin-right: 1.5rem; }
+    .footer-copy { font-size: 0.75rem; color: rgba(255,255,255,0.25); }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="nav-logo" href="{{ url_for('home_dash.home') }}">
+      <img src="{{ url_for('static', filename='commun-ai-ty_logo_color.png') }}" alt="Commun-AI-ty">
+    </a>
+    <div class="nav-links">
+      <a href="{{ url_for('home_dash.ml_journey') }}">Knowledge graph</a>
+      <a href="{{ url_for('gamify.hub') }}" class="active">Quiz & Flashcards</a>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="eyebrow">🎮 Gamified learning</div>
+    <h1>Test what you know.<br><em>Fill the gaps fast.</em></h1>
+    <p class="subtitle">Pick any concept from the ML knowledge graph, generate flashcards to drill definitions, then take a quiz — the AI will tell you exactly where you slipped up.</p>
+  </div>
+
+  <div class="weak-bar">
+    <a href="{{ url_for('gamify.weakness_report') }}" class="weak-btn">🎯 View my weakness report</a>
+    <span class="weak-note">Tracks all your quiz mistakes and tells you what to review next.</span>
+  </div>
+
+  <div class="grid">
+    {% for id, concept in concepts.items() %}
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">{{ concept.title }}</span>
+        <span class="chip chip-{{ concept.category }}">{{ concept.category }}</span>
+      </div>
+      <p>{{ concept.plain }}</p>
+      <div class="card-actions">
+        <a class="btn-fc" href="{{ url_for('gamify.flashcards', concept_id=id) }}">📇 Flashcards</a>
+        <a class="btn-quiz" href="{{ url_for('gamify.quiz_start', concept_id=id) }}">🧠 Quiz me</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <footer>
+    <a class="nav-logo" href="{{ url_for('home_dash.home') }}">
+      <img src="{{ url_for('static', filename='commun-ai-ty_logo_white.png') }}" alt="Commun-AI-ty" style="height:28px">
+    </a>
+    <div class="footer-links"><a href="mailto:commun-ai-ty@umich.edu">Contact</a></div>
+    <div class="footer-copy">© 2026 Commun-AI-ty · University of Michigan</div>
+  </footer>
+</body>
+</html>
