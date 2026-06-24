@@ -616,10 +616,24 @@ function drawDog() {
   // When moving vertically   (FWD=[0,±1]) → PRP=[±1,0] i.e. left/right
   const PRP = [FWD[1], -FWD[0]];
 
+  // Lift the pen when consecutive segments are more than 1 cell apart (wrap-around)
+  function bodyPath(segs, dy) {
+    if (!segs.length) return;
+    ctx.beginPath();
+    ctx.moveTo(scx(segs[0]), scy(segs[0]) + (dy||0));
+    for (let i = 1; i < segs.length; i++) {
+      if (Math.abs(segs[i].x - segs[i-1].x) > 1 || Math.abs(segs[i].y - segs[i-1].y) > 1) {
+        ctx.moveTo(scx(segs[i]), scy(segs[i]) + (dy||0));
+      } else {
+        ctx.lineTo(scx(segs[i]), scy(segs[i]) + (dy||0));
+      }
+    }
+    ctx.stroke();
+  }
+
   // ── Drop shadow ──
   ctx.globalAlpha = 0.15; ctx.strokeStyle = "#000"; ctx.lineWidth = G*0.85;
-  ctx.beginPath(); ctx.moveTo(scx(dog[0]),scy(dog[0])+3);
-  dog.forEach(s => ctx.lineTo(scx(s),scy(s)+3)); ctx.stroke();
+  bodyPath(dog, 3);
   ctx.globalAlpha = 1;
 
   // ── Legs (drawn first so body covers the tops) ──
@@ -673,20 +687,16 @@ function drawDog() {
 
   // ── Body outline ──
   ctx.strokeStyle = C.dark; ctx.lineWidth = G*0.90;
-  ctx.beginPath(); ctx.moveTo(scx(dog[0]),scy(dog[0]));
-  dog.forEach(s => ctx.lineTo(scx(s),scy(s))); ctx.stroke();
+  bodyPath(dog, 0);
 
   // ── Body fill ──
   ctx.strokeStyle = C.body; ctx.lineWidth = G*0.72;
-  ctx.beginPath(); ctx.moveTo(scx(dog[0]),scy(dog[0]));
-  dog.forEach(s => ctx.lineTo(scx(s),scy(s))); ctx.stroke();
+  bodyPath(dog, 0);
 
   // ── Belly stripe ──
   if (dog.length > 2) {
     ctx.strokeStyle = C.belly; ctx.lineWidth = G*0.26;
-    ctx.beginPath(); ctx.moveTo(scx(dog[2]),scy(dog[2]));
-    for (let i=3; i<dog.length; i++) ctx.lineTo(scx(dog[i]),scy(dog[i]));
-    ctx.stroke();
+    bodyPath(dog.slice(2), 0);
   }
 
   // ── Collar (segment 1) ──
